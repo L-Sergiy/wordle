@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wordle Українською</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes flip {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .flip { animation: flip 0.5s ease-in-out; }
+    .shake { animation: shake 0.5s ease-in-out; }
+    .bounce { animation: bounce 0.3s ease-in-out; }
+  </style>
+</head>
+<body class="bg-gray-900 min-h-screen">
+  <!-- Auth Screen -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-white mb-2">WORDLE</h1>
+        <p class="text-gray-400">Українська версія</p>
+      </div>
+      
+      <div class="bg-gray-800 rounded-2xl p-8 shadow-xl">
+        <!-- Tabs -->
+        <div class="flex mb-6 bg-gray-700 rounded-lg p-1">
+          <button id="loginTab" class="flex-1 py-2 px-4 rounded-md text-white font-medium transition bg-gray-600">
+            Вхід
+          </button>
+          <button id="registerTab" class="flex-1 py-2 px-4 rounded-md text-gray-400 font-medium transition hover:text-white">
+            Реєстрація
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-gray-300 text-sm font-medium mb-2">Email</label>
+            <input type="email" id="loginEmail" required
+              class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition"
+              placeholder="your@email.com">
+          </div>
+          <div>
+            <label class="block text-gray-300 text-sm font-medium mb-2">Пароль</label>
+            <div class="relative">
+              <input type="password" id="loginPassword" required
+                class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition"
+                placeholder="••••••••">
+              <button type="button" onclick="togglePassword('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit"
+            class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition transform active:scale-[0.98]">
+            Увійти
+          </button>
+          <div id="loginError" class="text-red-400 text-sm text-center hidden"></div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label class="block text-gray-300 text-sm font-medium mb-2">Ім'я</label>
+            <input type="text" id="registerName" required
+              class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition"
+              placeholder="Ваше ім'я">
+          </div>
+          <div>
+            <label class="block text-gray-300 text-sm font-medium mb-2">Email</label>
+            <input type="email" id="registerEmail" required
+              class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition"
+              placeholder="your@email.com">
+          </div>
+          <div>
+            <label class="block text-gray-300 text-sm font-medium mb-2">Пароль</label>
+            <div class="relative">
+              <input type="password" id="registerPassword" required minlength="6"
+                class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition"
+                placeholder="Мінімум 6 символів">
+              <button type="button" onclick="togglePassword('registerPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-gray-300 text-sm font-medium mb-2">Підтвердіть пароль</label>
+            <input type="password" id="registerConfirm" required
+              class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition"
+              placeholder="Повторіть пароль">
+          </div>
+          <button type="submit"
+            class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition transform active:scale-[0.98]">
+            Зареєструватися
+          </button>
+          <div id="registerError" class="text-red-400 text-sm text-center hidden"></div>
+          <div id="registerSuccess" class="text-green-400 text-sm text-center hidden"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="gameScreen" class="min-h-screen flex flex-col items-center justify-center p-4 hidden">
+    <!-- Header -->
+    <div class="w-full max-w-lg flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white font-bold" id="userAvatar">U</div>
+        <div>
+          <p class="text-white font-medium" id="userName">Користувач</p>
+          <p class="text-gray-400 text-sm">Перемог: <span id="winCount">0</span></p>
+        </div>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Вийти
+      </button>
+    </div>
+
+    <h1 class="text-3xl font-bold text-white mb-6">WORDLE</h1>
+    
+    <div id="message" class="h-8 mb-4 text-white text-lg font-semibold"></div>
+    
+    <div id="grid" class="grid grid-rows-6 gap-1.5 mb-6"></div>
+    
+    <div id="keyboard" class="flex flex-col gap-1.5"></div>
+    
+    <button id="newGame" class="mt-6 px-6 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition hidden">
+      Нова гра
+    </button>
+  </div>
+
+  <script>
+    // Auth functions
+    let currentUser = null;
+    let users = JSON.parse(localStorage.getItem('wordle_users') || '[]');
+
+    const authScreen = document.getElementById('authScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    function switchToLogin() {
+      loginTab.classList.add('bg-gray-600');
+      loginTab.classList.remove('text-gray-400');
+      registerTab.classList.remove('bg-gray-600');
+      registerTab.classList.add('text-gray-400');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+    }
+
+    function switchToRegister() {
+      registerTab.classList.add('bg-gray-600');
+      registerTab.classList.remove('text-gray-400');
+      loginTab.classList.remove('bg-gray-600');
+      loginTab.classList.add('text-gray-400');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+    }
+
+    loginTab.addEventListener('click', switchToLogin);
+    registerTab.addEventListener('click', switchToRegister);
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+        </svg>`;
+      } else {
+        input.type = 'password';
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>`;
+      }
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+      
+      const user = users.find(u => u.email === email && u.password === password);
+      if (user) {
+        currentUser = user;
+        localStorage.setItem('wordle_current_user', JSON.stringify(user));
+        showGame();
+      } else {
+        errorEl.textContent = 'Невірний email або пароль';
+        errorEl.classList.remove('hidden');
+      }
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('registerName').value;
+      const email = document.getElementById('registerEmail').value;
+      const password = document.getElementById('registerPassword').value;
+      const confirm = document.getElementById('registerConfirm').value;
+      const errorEl = document.getElementById('registerError');
+      const successEl = document.getElementById('registerSuccess');
+      
+      errorEl.classList.add('hidden');
+      successEl.classList.add('hidden');
+      
+      if (password !== confirm) {
+        errorEl.textContent = 'Паролі не співпадають';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      
+      if (users.find(u => u.email === email)) {
+        errorEl.textContent = 'Користувач з таким email вже існує';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      
+      const newUser = { name, email, password, wins: 0 };
+      users.push(newUser);
+      localStorage.setItem('wordle_users', JSON.stringify(users));
+      
+      successEl.textContent = 'Реєстрація успішна! Тепер увійдіть.';
+      successEl.classList.remove('hidden');
+      registerForm.reset();
+      
+      setTimeout(switchToLogin, 1500);
+    });
+
+    function showGame() {
+      authScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      document.getElementById('userName').textContent = currentUser.name;
+      document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('winCount').textContent = currentUser.wins;
+      init();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('wordle_current_user');
+      gameScreen.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      loginForm.reset();
+    }
+
+    function updateWins() {
+      currentUser.wins++;
+      const idx = users.findIndex(u => u.email === currentUser.email);
+      if (idx !== -1) {
+        users[idx] = currentUser;
+        localStorage.setItem('wordle_users', JSON.stringify(users));
+        localStorage.setItem('wordle_current_user', JSON.stringify(currentUser));
+      }
+      document.getElementById('winCount').textContent = currentUser.wins;
+    }
+
+    // Check if user is logged in
+    const savedUser = localStorage.getItem('wordle_current_user');
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      showGame();
+    }
+
+    const WORDS = [
+      'СЛОВО', 'ДУМКА', 'КНИГА', 'МРІЯ', 'ЗЕМЛЯ', 'ВОГОНЬ', 'ВІТЕР', 'СОНЦЕ',
+      'МІСЯЦЬ', 'ЗІРКА', 'НЕБО', 'МОРЕ', 'ЛІСИ', 'ПОЛЕ', 'РІЧКА', 'ГОРА',
+      'ПТАХ', 'КВІТКА', 'ДЕРЕВО', 'ТРАВА', 'КРАСА', 'ЛЮБОВ', 'МАМА', 'ТАТО',
+      'СЕРЦЕ', 'ДУША', 'ПІСНЯ', 'ТАНОК', 'СВІТ', 'ДЕНЬ', 'НІЧЧЮ', 'РАНОК',
+      'ВЕЧІР', 'ЖИТТЯ', 'ЩАСТЯ', 'ДОЛЯ', 'ВОЛЯ', 'СИЛА', 'ВЛАДА', 'ЧЕСТЬ',
+      'СЛАВА', 'ГЕРОЙ', 'НАРОД', 'МІСТО', 'СЕЛО', 'ХАТА', 'ДВІР', 'ШЛЯХ',
+      'ДРУГ', 'ВОРОГ', 'БИТВА', 'ПЕРЕМОГА', 'МОВА', 'КАЗКА', 'ЛЕГЕНДА',
+      'ВОДА', 'ХЛІБ', 'СІЛЬ', 'ЦУКОР', 'МОЛОКО', 'МАСЛО', 'СМЕТАНА',
+      'БОРЩ', 'ВАРЕНИКИ', 'КАША', 'СМАК', 'ЗАПАХ', 'КОЛІР', 'ЗВУК',
+      'ТИША', 'ШУМ', 'ГОЛОС', 'СМІХ', 'ПЛАЧ', 'РАДІСТЬ', 'СУМНО',
+      'ПАЛАЦ', 'ЗАМОК', 'ХРАМ', 'ШКОЛА', 'ПАРК', 'САДОК', 'ВУЛИЦЯ',
+      'ПЛОЩА', 'РИНОК', 'КРАМНИЦЯ', 'БАНК', 'ПОШТА', 'ЛІКАРНЯ',
+      'ТЕАТР', 'МУЗЕЙ', 'КІНО', 'СТАДІОН', 'БАСЕЙН', 'СПОРТ', 'ФУТБОЛ',
+      'ТАНЕЦЬ', 'МУЗИКА', 'ГІТАРА', 'СКРИПКА', 'БАРАБАН', 'ФЛЕЙТА',
+      'БІЛКА', 'ЗАЄЦЬ', 'ВОВК', 'ЛИСИЦЯ', 'ВЕДМІДЬ', 'ОЛЕНЬ', 'КАБАН',
+      'СОБАКА', 'КІТ', 'КОРОВА', 'КІН', 'СВИНЯ', 'ВІВЦЯ', 'КОЗА',
+      'КУРКА', 'КАЧКА', 'ГУСКА', 'ІНДИК', 'ГОЛУБ', 'ВОРОНА', 'СОРОКА',
+      'ЯБЛУКО', 'ГРУША', 'СЛИВА', 'ВИШНЯ', 'ЧЕРЕШНЯ', 'АБРИКОС',
+      'ПЕРСИК', 'ВИНОГРАД', 'КАВУН', 'ДИНЯ', 'ПОЛУНИЦЯ', 'МАЛИНА',
+      'АГРУС', 'СМОРОДИНА', 'ЖУРАВЛИНА', 'ЧОРНИЦЯ', 'ОЖИНА',
+      'КАРТОПЛЯ', 'МОРКВА', 'БУРЯК', 'КАПУСТА', 'ОГІРОК', 'ПОМІДОР',
+      'ПЕРЕЦЬ', 'ЦИБУЛЯ', 'ЧАСНИК', 'ГАРБУЗ', 'КАБАЧОК', 'БАКЛАЖАН',
+      'ПШЕНИЦЯ', 'ЖИТО', 'ЯЧМІНЬ', 'ОВЕС', 'КУКУРУДЗА', 'СОНЯШНИК',
+      'ТРОЯНДА', 'ТЮЛЬПАН', 'НАРЦИС', 'КОНВАЛІЯ', 'РОМАШКА', 'ВОЛОШКА',
+      'МАК', 'ПІВОНІЯ', 'ГЛАДІОЛУС', 'ХРИЗАНТЕМА', 'АЙСТРА', 'ЖОРЖИНА',
+      'ДУБ', 'БЕРЕЗА', 'СОСНА', 'ЯЛИНА', 'КЛЕН', 'КАШТАН', 'ВЕРБА',
+      'ТОПОЛЯ', 'ЛИПА', 'АКАЦІЯ', 'ГОРІХ', 'ВИШНЯ', 'ЯБЛУНЯ', 'ГРУША',
+      'ГОЛОВА', 'РУКА', 'НОГА', 'ОКО', 'ВУХО', 'НІС', 'РОТ', 'ЗУБ',
+      'ЯЗИК', 'ВОЛОССЯ', 'ШКІРА', 'КІСТКА', 'МЯЗИ', 'КРОВ', 'НЕРВИ',
+      'СОРОЧКА', 'ШТАНИ', 'ПЛАТТЯ', 'СПІДНИЦЯ', 'СВЕТР', 'КУРТКА',
+      'ПАЛЬТО', 'ШУБА', 'ШАПКА', 'ШАРФ', 'РУКАВИЧКИ', 'ЧЕРЕВИКИ',
+      'ЧОБОТИ', 'КРОСІВКИ', 'ТУФЛІ', 'САНДАЛІ', 'КАПЦІ', 'ШКАРПЕТКИ',
+      'СТІЛ', 'СТІЛЕЦЬ', 'КРІСЛО', 'ДИВАН', 'ЛІЖКО', 'ШАФА', 'ПОЛИЦЯ',
+      'ТУМБА', 'КОМОД', 'ДЗЕРКАЛО', 'ЛАМПА', 'ГОДИННИК', 'КАРТИНА',
+      'ВАЗА', 'ЧАШКА', 'ТАРІЛКА', 'ЛОЖКА', 'ВИДЕЛКА', 'НІЖ', 'КАСТРУЛЯ',
+      'СКОВОРОДА', 'ЧАЙНИК', 'КАВОВАРКА', 'МИСКА', 'ГЛЕЧИК', 'КЕЛИХ'
+    ].filter(w => w.length === 5);
+
+    const KEYBOARD_ROWS = [
+      ['Й', 'Ц', 'У', 'К', 'Е', 'Н', 'Г', 'Ш', 'Щ', 'З', 'Х', 'Ї'],
+      ['Ф', 'І', 'В', 'А', 'П', 'Р', 'О', 'Л', 'Д', 'Ж', 'Є', '⌫'],
+      ['\'', 'Я', 'Ч', 'С', 'М', 'И', 'Т', 'Ь', 'Б', 'Ю', 'Ґ', '↵']
+    ];
+
+    let targetWord = '';
+    let currentRow = 0;
+    let currentCol = 0;
+    let currentGuess = '';
+    let gameOver = false;
+    let letterStates = {};
+
+    const grid = document.getElementById('grid');
+    const keyboard = document.getElementById('keyboard');
+    const message = document.getElementById('message');
+    const newGameBtn = document.getElementById('newGame');
+
+    function init() {
+      targetWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+      currentRow = 0;
+      currentCol = 0;
+      currentGuess = '';
+      gameOver = false;
+      letterStates = {};
+      message.textContent = '';
+      newGameBtn.classList.add('hidden');
+      
+      createGrid();
+      createKeyboard();
+      
+      console.log('Слово:', targetWord);
+    }
+
+    function createGrid() {
+      grid.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const row = document.createElement('div');
+        row.className = 'flex gap-1.5';
+        for (let j = 0; j < 5; j++) {
+          const cell = document.createElement('div');
+          cell.className = 'w-14 h-14 border-2 border-gray-600 flex items-center justify-center text-2xl font-bold text-white uppercase';
+          cell.id = `cell-${i}-${j}`;
+          row.appendChild(cell);
+        }
+        grid.appendChild(row);
+      }
+    }
+
+    function createKeyboard() {
+      keyboard.innerHTML = '';
+      KEYBOARD_ROWS.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex gap-1 justify-center';
+        row.forEach(key => {
+          const btn = document.createElement('button');
+          btn.className = 'min-w-[32px] h-12 px-2 bg-gray-500 text-white rounded font-semibold text-sm hover:bg-gray-400 transition';
+          btn.textContent = key;
+          btn.id = `key-${key}`;
+          btn.addEventListener('click', () => handleKeyPress(key));
+          rowDiv.appendChild(btn);
+        });
+        keyboard.appendChild(rowDiv);
+      });
+    }
+
+    function handleKeyPress(key) {
+      if (gameOver) return;
+
+      if (key === '⌫') {
+        if (currentCol > 0) {
+          currentCol--;
+          currentGuess = currentGuess.slice(0, -1);
+          const cell = document.getElementById(`cell-${currentRow}-${currentCol}`);
+          cell.textContent = '';
+          cell.classList.remove('border-gray-400');
+          cell.classList.add('border-gray-600');
+        }
+      } else if (key === '↵') {
+        submitGuess();
+      } else if (currentCol < 5) {
+        const cell = document.getElementById(`cell-${currentRow}-${currentCol}`);
+        cell.textContent = key;
+        cell.classList.remove('border-gray-600');
+        cell.classList.add('border-gray-400');
+        cell.classList.add('bounce');
+        setTimeout(() => cell.classList.remove('bounce'), 300);
+        currentGuess += key;
+        currentCol++;
+      }
+    }
+
+    function submitGuess() {
+      if (currentGuess.length !== 5) {
+        showMessage('Введіть 5 літер!');
+        shakeRow();
+        return;
+      }
+
+      const guess = currentGuess.toUpperCase();
+      const target = targetWord.toUpperCase();
+      const result = checkGuess(guess, target);
+      
+      revealRow(result);
+    }
+
+    function checkGuess(guess, target) {
+      const result = Array(5).fill('absent');
+      const targetLetters = target.split('');
+      const guessLetters = guess.split('');
+      
+      // First pass: mark correct positions
+      for (let i = 0; i < 5; i++) {
+        if (guessLetters[i] === targetLetters[i]) {
+          result[i] = 'correct';
+          targetLetters[i] = null;
+        }
+      }
+      
+      // Second pass: mark present letters
+      for (let i = 0; i < 5; i++) {
+        if (result[i] === 'correct') continue;
+        const idx = targetLetters.indexOf(guessLetters[i]);
+        if (idx !== -1) {
+          result[i] = 'present';
+          targetLetters[idx] = null;
+        }
+      }
+      
+      return result;
+    }
+
+    function revealRow(result) {
+      const guess = currentGuess.toUpperCase();
+      
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const cell = document.getElementById(`cell-${currentRow}-${i}`);
+          cell.classList.add('flip');
+          
+          setTimeout(() => {
+            cell.classList.remove('border-gray-400', 'border-gray-600');
+            if (result[i] === 'correct') {
+              cell.classList.add('bg-green-600', 'border-green-600');
+            } else if (result[i] === 'present') {
+              cell.classList.add('bg-yellow-500', 'border-yellow-500');
+            } else {
+              cell.classList.add('bg-gray-700', 'border-gray-700');
+            }
+            
+            updateKeyboard(guess[i], result[i]);
+          }, 250);
+        }, i * 300);
+      }
+
+      setTimeout(() => {
+        if (guess === targetWord.toUpperCase()) {
+          showMessage('Вітаю! Ви вгадали!');
+          gameOver = true;
+          newGameBtn.classList.remove('hidden');
+          if (currentUser) updateWins();
+        } else if (currentRow === 5) {
+          showMessage(`Слово було: ${targetWord}`);
+          gameOver = true;
+          newGameBtn.classList.remove('hidden');
+        } else {
+          currentRow++;
+          currentCol = 0;
+          currentGuess = '';
+        }
+      }, 5 * 300 + 300);
+    }
+
+    function updateKeyboard(letter, state) {
+      const key = document.getElementById(`key-${letter}`);
+      if (!key) return;
+      
+      const currentState = letterStates[letter];
+      if (currentState === 'correct') return;
+      if (currentState === 'present' && state !== 'correct') return;
+      
+      letterStates[letter] = state;
+      key.classList.remove('bg-gray-500', 'bg-green-600', 'bg-yellow-500', 'bg-gray-700');
+      
+      if (state === 'correct') {
+        key.classList.add('bg-green-600');
+      } else if (state === 'present') {
+        key.classList.add('bg-yellow-500');
+      } else {
+        key.classList.add('bg-gray-700');
+      }
+    }
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    function shakeRow() {
+      const row = grid.children[currentRow];
+      row.classList.add('shake');
+      setTimeout(() => row.classList.remove('shake'), 500);
+    }
+
+    // Physical keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (gameOver) return;
+      
+      const key = e.key.toUpperCase();
+      if (key === 'BACKSPACE') {
+        handleKeyPress('⌫');
+      } else if (key === 'ENTER') {
+        handleKeyPress('↵');
+      } else if (/^[А-ЯІЇЄҐЬ']$/i.test(key)) {
+        handleKeyPress(key);
+      }
+    });
+
+    newGameBtn.addEventListener('click', init);
+
+    init();
+  </script>
+</body>
+</html>
